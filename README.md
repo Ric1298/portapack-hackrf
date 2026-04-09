@@ -42,3 +42,147 @@ ShareBrained Technology, Inc.
 
 The latest version of this repository can be found at
 https://github.com/sharebrained/portapack-hackrf/
+
+# Python HackRF spectrum analyzer (host)
+
+If you want a quick spectrum view on macOS with a HackRF connected to your computer, you can use `tools/hackrf_spectrum_analyzer.py`.
+
+Example setup on macOS:
+
+```bash
+brew install soapysdr soapyhackrf
+python3 -m pip install numpy matplotlib
+python3 tools/hackrf_spectrum_analyzer.py --freq 915000000 --sample-rate 10000000
+```
+
+You can tune center frequency (`--freq`), sample rate (`--sample-rate`), FFT size (`--fft`), and HackRF gains (`--lna`, `--vga`).
+
+## Guida semplice (neofita) - macOS + HackRF
+
+Se sei alle prime armi, segui questi passi nell'ordine:
+
+1. **Installa Homebrew** (se non lo hai):
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+2. **Installa i driver/librerie HackRF via SoapySDR**:
+   ```bash
+   brew install soapysdr soapyhackrf
+   ```
+3. **Installa Python 3** (se manca) e le librerie Python:
+   ```bash
+   brew install python
+   python3 -m pip install --upgrade pip
+   python3 -m pip install numpy matplotlib
+   ```
+4. **Collega HackRF via USB** e verifica che sia visto dal sistema:
+   ```bash
+   SoapySDRUtil --find
+   ```
+   Se tutto è ok, dovresti vedere un dispositivo con driver `hackrf`.
+5. **Avvia l'analizzatore di spettro**:
+   ```bash
+   python3 tools/hackrf_spectrum_analyzer.py --freq 433920000 --sample-rate 10000000
+   ```
+6. **Cosa vedrai**: una finestra con il grafico dello spettro RF in tempo reale.
+   - Asse X = frequenza (MHz)
+   - Asse Y = potenza (dBFS)
+7. **Come cambiare frequenza**:
+   - 868 MHz: `--freq 868000000`
+   - 915 MHz: `--freq 915000000`
+   - FM broadcast (~100 MHz): `--freq 100000000`
+
+Comando di esempio completo:
+
+```bash
+python3 tools/hackrf_spectrum_analyzer.py --freq 915000000 --sample-rate 10000000 --fft 4096 --lna 24 --vga 20
+```
+
+### Anteprima senza HackRF (modalità demo)
+
+Se vuoi vedere una preview del programma anche senza collegare la radio:
+
+```bash
+cd /percorso/della/cartella/portapack-hackrf
+python3 tools/hackrf_spectrum_analyzer.py --demo
+```
+
+Se vuoi salvare un'immagine dell'anteprima:
+
+```bash
+cd /percorso/della/cartella/portapack-hackrf
+python3 tools/hackrf_spectrum_analyzer.py --demo --save-preview preview.png
+```
+
+### Controlli live nella finestra (modalità reale HackRF)
+
+Quando avvii senza `--demo`, la finestra include:
+
+- **Spettro live** (linea azzurra)
+- **Waterfall** (storico nel tempo, come video)
+- **Freq (MHz)**: casella testo per cambiare frequenza in tempo reale
+- **Pause / Resume**
+- **Reset Max**
+- **Max Hold** on/off
+
+Se vedi l'errore `No such file or directory`, significa che non sei nella cartella del repository.
+Controlla dove hai clonato/scaricato il progetto, entra in quella cartella e rilancia il comando.
+
+### Se hai solo il file `.py` sulla Scrivania (senza repository completo)
+
+Se hai scaricato/salvato soltanto `hackrf_spectrum_analyzer.py`, fai così:
+
+1. Apri **Terminale**.
+2. Vai in Scrivania:
+   ```bash
+   cd ~/Desktop
+   ```
+3. Crea la cartella `tools`:
+   ```bash
+   mkdir -p tools
+   ```
+4. Sposta (o rinomina) il file dentro `tools`:
+   ```bash
+   mv hackrf_spectrum_analyzer.py tools/
+   ```
+5. Verifica che il file esista davvero:
+   ```bash
+   ls -l tools/hackrf_spectrum_analyzer.py
+   ```
+6. Avvia la demo:
+   ```bash
+   python3 tools/hackrf_spectrum_analyzer.py --demo
+   ```
+
+Per distinguerlo da altre versioni, puoi salvarlo con un nome diverso, ad esempio:
+
+```bash
+mv ~/Desktop/tools/hackrf_spectrum_analyzer.py ~/Desktop/tools/hackrf_spectrum_analyzer_live.py
+python3 ~/Desktop/tools/hackrf_spectrum_analyzer_live.py --help
+python3 ~/Desktop/tools/hackrf_spectrum_analyzer_live.py --demo
+```
+
+Se vedi ancora la stessa schermata di prima, controlla:
+
+```bash
+python3 ~/Desktop/tools/hackrf_spectrum_analyzer_live.py --version
+python3 ~/Desktop/tools/hackrf_spectrum_analyzer_live.py --help
+```
+
+All'avvio il programma stampa anche il percorso del file `.py` in uso e se è in modalità `DEMO` o `REALE`.
+
+Se compare `error: unrecognized arguments: --demo`, il file è una versione vecchia.
+**Attenzione:** se scarichi con `curl` e poi vedi `404: Not Found` dentro il file, significa
+che hai salvato una pagina di errore al posto dello script Python.
+
+In quel caso:
+
+```bash
+cd ~/Desktop
+rm -f tools/hackrf_spectrum_analyzer.py
+mkdir -p tools
+# copia il file corretto dentro ~/Desktop/tools/
+# (oppure riclona il repository che contiene questo script)
+python3 tools/hackrf_spectrum_analyzer.py --help
+python3 tools/hackrf_spectrum_analyzer.py --demo
+```
